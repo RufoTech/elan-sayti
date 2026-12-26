@@ -49,13 +49,28 @@ export default function Home() {
       </form>
 
       <div className="cats">
-        <button className={`cat-chip ${!params.cat ? 'active' : ''}`} onClick={() => patch({ cat: null, page: null })}>Hamısı</button>
+        <button className={`cat-chip ${!params.cat ? 'active' : ''}`} onClick={() => patch({ cat: null, subcat: null, page: null })}>Hamısı</button>
         {cats.map((c) => (
-          <button key={c.id} className={`cat-chip ${params.cat === c.slug ? 'active' : ''}`} onClick={() => patch({ cat: params.cat === c.slug ? null : c.slug, page: null })}>
+          <button key={c.id} className={`cat-chip ${params.cat === c.slug ? 'active' : ''}`} onClick={() => patch({ cat: params.cat === c.slug ? null : c.slug, subcat: null, page: null })}>
             {c.icon} {c.name} <span className="count-badge">{c.listing_count || ''}</span>
           </button>
         ))}
       </div>
+
+      {params.cat && (() => {
+        const activeCat = cats.find((c) => c.slug === params.cat);
+        const subs = activeCat?.children || [];
+        if (!subs.length) return null;
+        return (
+          <div className="cats subcats">
+            {subs.map((s) => (
+              <button key={s.id} className={`cat-chip small ${params.subcat === s.slug ? 'active' : ''}`} onClick={() => patch({ subcat: params.subcat === s.slug ? null : s.slug, page: null })}>
+                {s.icon} {s.name} <span className="count-badge">{s.listing_count || ''}</span>
+              </button>
+            ))}
+          </div>
+        );
+      })()}
 
       <div className="filters">
         <input placeholder="Şəhər" value={params.city || ''} onChange={(e) => patch({ city: e.target.value, page: null })} />

@@ -11,10 +11,17 @@ export default function ListingDetail() {
   const [phone, setPhone] = useState('');
   const [fav, setFav] = useState(false);
 
+  const [labels, setLabels] = useState({});
+
   useEffect(() => {
     setData(null); setPhone(''); setImg(0);
     api.get(`/listings/${id}`).then((r) => { setData(r.data); setFav(r.data.isFavorite); })
       .catch(() => setErr('Elan tapılmadı'));
+    api.get('/categories').then((r) => {
+      const m = {};
+      r.data.categories.forEach((c) => (c.children || []).forEach((s) => (s.fields || []).forEach((f) => { m[f.name] = f.label; })));
+      setLabels(m);
+    }).catch(() => {});
   }, [id]);
 
   if (err) return <div className="empty"><div className="big">😕</div>{err}</div>;
@@ -49,6 +56,13 @@ export default function ListingDetail() {
               <h1 style={{ fontSize: 22 }}>{l.title}</h1>
               {l.vip && <span className="vip-badge" style={{ position: 'static' }}>VIP</span>}
             </div>
+            {l.attributes && Object.keys(l.attributes).length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                {Object.entries(l.attributes).filter(([, v]) => v !== '' && v != null).map(([k, v]) => (
+                  <div className="meta-row" key={k}><span>{labels[k] || k}</span><b>{v}</b></div>
+                ))}
+              </div>
+            )}
             <div className="desc">{l.description || 'Təsvir yoxdur'}</div>
           </div>
         </div>
@@ -70,7 +84,7 @@ export default function ListingDetail() {
             <div style={{ marginTop: 16 }}>
               <div className="meta-row"><span>Satıcı</span><b>{l.seller_name || 'İstifadəçi'}</b></div>
               <div className="meta-row"><span>Şəhər</span><b>{l.city}</b></div>
-              <div className="meta-row"><span>Kateqoriya</span><b>{l.category_name}</b></div>
+              <div className="meta-row"><span>Kateqoriya</span><b>{l.category_name}{l.subcategory_name ? ` — ${l.subcategory_name}` : ''}</b></div>
               <div className="meta-row"><span>Tarix</span><b>{fmtDate(l.created_at)}</b></div>
               <div className="meta-row"><span>Baxış sayı</span><b>👁 {l.views}</b></div>
               <div className="meta-row"><span>Elan №</span><b>{l.id}</b></div>

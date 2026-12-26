@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { TAXONOMY } from './taxonomy.js';
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
@@ -29,7 +30,9 @@ export async function migrate() {
       slug TEXT UNIQUE NOT NULL,
       name TEXT NOT NULL,
       icon TEXT NOT NULL DEFAULT '📦',
-      sort INT NOT NULL DEFAULT 0
+      sort INT NOT NULL DEFAULT 0,
+      parent_id INT REFERENCES categories(id),
+      fields JSONB NOT NULL DEFAULT '[]'
     );
     CREATE TABLE IF NOT EXISTS listings (
       id SERIAL PRIMARY KEY,
@@ -46,6 +49,8 @@ export async function migrate() {
       favorite_count INT NOT NULL DEFAULT 0,
       status TEXT NOT NULL DEFAULT 'active',
       vip BOOLEAN NOT NULL DEFAULT false,
+      subcategory_id INT REFERENCES categories(id),
+      attributes JSONB NOT NULL DEFAULT '{}',
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
@@ -59,7 +64,14 @@ export async function migrate() {
       PRIMARY KEY (user_id, listing_id)
     );
   `);
-  const { rows } = await pool.query('SELECT COUNT(*)::int AS n FROM categories');
+  // existing databases: add columns introduced after first deploy
+  await pool.query(`
+    ALTER TABLE categories ADD COLUMN IF NOT EXISTS parent_id INT REFERENCES categories(id);
+    ALTER TABLE categories ADD COLUMN IF NOT EXISTS fields JSONB NOT NULL DEFAULT '[]';
+    ALTER TABLE listings ADD COLUMN IF NOT EXISTS subcategory_id INT REFERENCES categories(id);
+    ALTER TABLE listings ADD COLUMN IF NOT EXISTS attributes JSONB NOT NULL DEFAULT '{}';
+  `);
+  const { rows } = await pool.query('SELECT COUNT(*)::int AS n FROM categories WHERE parent_id IS NULL');
   if (rows[0].n === 0) {
     const cats = [
       ['daşınmaz-emlak', 'Daşınmaz əmlak', '🏠', 1],
@@ -76,6 +88,20 @@ export async function migrate() {
     ];
     for (const [slug, name, icon, sort] of cats) {
       await pool.query('INSERT INTO categories (slug, name, icon, sort) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [slug, name, icon, sort]);
+    }
+  }
+  // subcategories: insert missing, refresh field definitions for existing ones
+  for (const [parentSlug, subs] of Object.entries(TAXONOMY)) {
+    const parent = await pool.query('SELECT id FROM categories WHERE slug=$1', [parentSlug]);
+    if (!parent.rows.length) continue;
+    const pid = parent.rows[0].id;
+    let sort = 1;
+    for (const [slug, name, icon, fields] of subs) {
+      await pool.query(
+        `INSERT INTO categories (slug, name, icon, sort, parent_id, fields) VALUES ($1,$2,$3,$4,$5,$6)
+         ON CONFLICT (slug) DO UPDATE SET name=EXCLUDED.name, icon=EXCLUDED.icon, parent_id=EXCLUDED.parent_id, fields=EXCLUDED.fields`,
+        [slug, name, icon, sort++, pid, JSON.stringify(fields)],
+      );
     }
   }
 }

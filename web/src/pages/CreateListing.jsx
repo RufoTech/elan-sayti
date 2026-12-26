@@ -7,7 +7,8 @@ const CITIES = ['Bakı', 'Gəncə', 'Sumqayıt', 'Mingəçevir', 'Şirvan', 'Nax
 export default function CreateListing() {
   const nav = useNavigate();
   const [cats, setCats] = useState([]);
-  const [form, setForm] = useState({ title: '', description: '', price: '', currency: 'AZN', city: 'Bakı', phone: '', category_id: '' });
+  const [form, setForm] = useState({ title: '', description: '', price: '', currency: 'AZN', city: 'Bakı', phone: '', category_id: '', subcategory_id: '' });
+  const [attrs, setAttrs] = useState({});
   const [images, setImages] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -20,6 +21,21 @@ export default function CreateListing() {
   }, []);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const setAttr = (k, v) => setAttrs((a) => ({ ...a, [k]: v }));
+
+  const cat = cats.find((c) => c.id === +form.category_id);
+  const subs = cat?.children || [];
+  const sub = subs.find((s) => s.id === +form.subcategory_id);
+  const fields = sub?.fields || [];
+
+  const onCatChange = (e) => {
+    setForm((f) => ({ ...f, category_id: e.target.value, subcategory_id: '' }));
+    setAttrs({});
+  };
+  const onSubChange = (e) => {
+    setForm((f) => ({ ...f, subcategory_id: e.target.value }));
+    setAttrs({});
+  };
 
   const onFiles = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -39,11 +55,55 @@ export default function CreateListing() {
     e.preventDefault();
     setErr(''); setBusy(true);
     try {
-      const r = await api.post('/listings', { ...form, images, category_id: +form.category_id });
+      const r = await api.post('/listings', {
+        ...form,
+        category_id: +form.category_id,
+        subcategory_id: form.subcategory_id ? +form.subcategory_id : undefined,
+        attributes: attrs,
+        images,
+      });
       nav(`/elan/${r.data.id}`);
     } catch (e2) {
       setErr(e2.response?.data?.error || 'Xəta baş verdi');
     } finally { setBusy(false); }
+  };
+
+  const renderField = (f) => {
+    const val = attrs[f.name] ?? '';
+    const req = f.required ? ' *' : '';
+    if (f.type === 'select') {
+      return (
+        <div className="field" key={f.name}><label>{f.label}{req}</label>
+          <select value={val} onChange={(e) => setAttr(f.name, e.target.value)} required={!!f.required}>
+            <option value="">Seçin</option>
+            {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+          </select>
+        </div>
+      );
+    }
+    if (f.type === 'number') {
+      return (
+        <div className="field" key={f.name}><label>{f.label}{req}</label>
+          <input type="number" min={f.min} max={f.max} step={f.step || 1} value={val} onChange={(e) => setAttr(f.name, e.target.value)} required={!!f.required} />
+        </div>
+      );
+    }
+    // text — possibly dependent datalist
+    let opts = f.options;
+    if (f.dependsOn && f.optionsMap) {
+      const depVal = attrs[f.dependsOn];
+      opts = (depVal && f.optionsMap[depVal]) || [];
+    }
+    const listId = `dl-${f.name}`;
+    return (
+      <div className="field" key={f.name}><label>{f.label}{req}</label>
+        <input value={val} onChange={(e) => setAttr(f.name, e.target.value)} list={opts?.length ? listId : undefined} required={!!f.required}
+          placeholder={f.dependsOn && !attrs[f.dependsOn] ? 'Əvvəlcə marka seçin' : ''} />
+        {opts?.length > 0 && (
+          <datalist id={listId}>{opts.map((o) => <option key={o} value={o} />)}</datalist>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -51,13 +111,30 @@ export default function CreateListing() {
       <h1 style={{ fontSize: 22, marginBottom: 16 }}>Yeni elan</h1>
       {err && <div className="error">{err}</div>}
       <form onSubmit={submit}>
+        <div className="row-between" style={{ alignItems: 'flex-end' }}>
+          <div className="field" style={{ flex: 1, marginRight: 8 }}><label>Kateqoriya *</label>
+            <select value={form.category_id} onChange={onCatChange} required>
+              <option value="">Seçin</option>
+              {cats.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+            </select></div>
+          {subs.length > 0 && (
+            <div className="field" style={{ flex: 1 }}><label>Alt kateqoriya</label>
+              <select value={form.subcategory_id} onChange={onSubChange}>
+                <option value="">Seçin</option>
+                {subs.map((s) => <option key={s.id} value={s.id}>{s.icon} {s.name}</option>)}
+              </select></div>
+          )}
+        </div>
+
         <div className="field"><label>Başlıq *</label>
           <input value={form.title} onChange={set('title')} required minLength={3} maxLength={120} placeholder="Məs: iPhone 13, 128GB, ideal vəziyyətdə" /></div>
-        <div className="field"><label>Kateqoriya *</label>
-          <select value={form.category_id} onChange={set('category_id')} required>
-            <option value="">Seçin</option>
-            {cats.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
-          </select></div>
+
+        {fields.length > 0 && (
+          <div className="attrs-grid">
+            {fields.map(renderField)}
+          </div>
+        )}
+
         <div className="field"><label>Təsvir</label>
           <textarea rows={5} value={form.description} onChange={set('description')} placeholder="Ətraflı məlumat yazın — vəziyyət, səbəb, çatdırılma və s." /></div>
         <div className="row-between" style={{ alignItems: 'flex-end' }}>

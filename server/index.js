@@ -92,23 +92,32 @@ app.put('/api/auth/me', authRequired, async (req, res) => {
 // ---------- categories ----------
 app.get('/api/categories', async (_req, res) => {
   const { rows } = await pool.query(`
-    SELECT c.*, (SELECT COUNT(*)::int FROM listings l WHERE l.category_id=c.id AND l.status='active') AS listing_count
+    SELECT c.*, (SELECT COUNT(*)::int FROM listings l WHERE (l.category_id=c.id OR l.subcategory_id=c.id) AND l.status='active') AS listing_count
     FROM categories c ORDER BY c.sort`);
-  res.json({ categories: rows });
+  const tops = rows.filter((c) => !c.parent_id);
+  const tree = tops.map((t) => ({
+    ...t,
+    children: rows.filter((c) => c.parent_id === t.id).map(({ fields, ...rest }) => ({ ...rest, fields })),
+  }));
+  res.json({ categories: tree });
 });
 
 // ---------- listings ----------
 const listingSelect = `
   SELECT l.id, l.title, l.description, l.price, l.currency, l.city, l.images, l.views,
          l.vip, l.created_at, l.category_id, c.name AS category_name, c.slug AS category_slug,
-         u.name AS seller_name, l.user_id
-  FROM listings l JOIN categories c ON c.id=l.category_id JOIN users u ON u.id=l.user_id`;
+         l.subcategory_id, sc.name AS subcategory_name, sc.slug AS subcategory_slug, l.attributes,
+         u.name AS seller_name, u.phone AS seller_phone, u.created_at AS seller_since, l.user_id
+  FROM listings l JOIN categories c ON c.id=l.category_id
+  LEFT JOIN categories sc ON sc.id=l.subcategory_id
+  JOIN users u ON u.id=l.user_id`;
 
 app.get('/api/listings', async (req, res) => {
-  const { cat, q, city, min, max, sort, page = 1, user_id } = req.query;
+  const { cat, subcat, q, city, min, max, sort, page = 1, user_id } = req.query;
   const where = ["l.status='active'"];
   const params = [];
   if (cat) { params.push(cat); where.push(`c.slug=$${params.length}`); }
+  if (subcat) { params.push(subcat); where.push(`sc.slug=$${params.length}`); }
   if (user_id) { params.push(user_id); where.push(`l.user_id=$${params.length}`); }
   if (q) { params.push(`%${q}%`); where.push(`(l.title ILIKE $${params.length} OR l.description ILIKE $${params.length})`); }
   if (city) { params.push(city); where.push(`l.city=$${params.length}`); }
@@ -121,7 +130,7 @@ app.get('/api/listings', async (req, res) => {
   const limit = 24;
   const offset = (Math.max(1, +page) - 1) * limit;
   const w = where.join(' AND ');
-  const total = await pool.query(`SELECT COUNT(*)::int AS n FROM listings l JOIN categories c ON c.id=l.category_id WHERE ${w}`, params);
+  const total = await pool.query(`SELECT COUNT(*)::int AS n FROM listings l JOIN categories c ON c.id=l.category_id LEFT JOIN categories sc ON sc.id=l.subcategory_id WHERE ${w}`, params);
   params.push(limit, offset);
   const { rows } = await pool.query(
     `${listingSelect} WHERE ${w} ORDER BY ${order} LIMIT $${params.length - 1} OFFSET $${params.length}`,
@@ -156,17 +165,33 @@ app.get('/api/listings/:id/phone', async (req, res) => {
   res.json({ phone: rows[0].phone });
 });
 
+const cleanAttrs = (attrs) => {
+  if (!attrs || typeof attrs !== 'object' || Array.isArray(attrs)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === '') continue;
+    if (typeof k !== 'string' || k.length > 40) continue;
+    if (typeof v !== 'string' && typeof v !== 'number') continue;
+    out[k] = typeof v === 'string' ? v.slice(0, 120) : v;
+  }
+  return out;
+};
+
 app.post('/api/listings', authRequired, async (req, res) => {
-  const { title, description, price, currency, city, phone, category_id, images } = req.body || {};
+  const { title, description, price, currency, city, phone, category_id, subcategory_id, attributes, images } = req.body || {};
   if (!title || title.trim().length < 3) return res.status(400).json({ error: 'Başlıq ən az 3 simvol olmalıdır' });
   if (!category_id) return res.status(400).json({ error: 'Kateqoriya seçin' });
   if (!phone || phone.trim().length < 7) return res.status(400).json({ error: 'Əlaqə nömrəsi yazın' });
   if (!Array.isArray(images) || !images.length) return res.status(400).json({ error: 'Ən azı bir şəkil əlavə edin' });
+  if (subcategory_id) {
+    const chk = await pool.query('SELECT 1 FROM categories WHERE id=$1 AND parent_id=$2', [+subcategory_id, +category_id]);
+    if (!chk.rows.length) return res.status(400).json({ error: 'Alt kateqoriya bu kateqoriyaya aid deyil' });
+  }
   const { rows } = await pool.query(
-    `INSERT INTO listings (user_id, category_id, title, description, price, currency, city, phone, images)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-    [req.user.uid, +category_id, title.trim(), (description || '').trim(), price === '' || price == null ? null : +price,
-     currency || 'AZN', (city || 'Bakı').trim(), phone.trim(), JSON.stringify(images.slice(0, 10))],
+    `INSERT INTO listings (user_id, category_id, subcategory_id, title, description, price, currency, city, phone, images, attributes)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+    [req.user.uid, +category_id, subcategory_id ? +subcategory_id : null, title.trim(), (description || '').trim(), price === '' || price == null ? null : +price,
+     currency || 'AZN', (city || 'Bakı').trim(), phone.trim(), JSON.stringify(images.slice(0, 10)), JSON.stringify(cleanAttrs(attributes))],
   );
   res.status(201).json({ id: rows[0].id });
 });
