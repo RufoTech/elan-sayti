@@ -121,5 +121,6 @@ export async function startSimulator(t) {
   await once(server,'listening');
   t.after(() => new Promise(resolve => server.close(resolve)));
   const origin = new URL('https://127.0.0.1:' + server.address().port);
-  return { state,origin,tls: tlsFor('client'),wrongTls: tlsFor('wrong') };
+  const files = { cert: join(dir,'client.pem'),key: join(dir,'client.key'),ca: join(dir,'ca.pem') };
+  return { state,origin,files,tls: tlsFor('client'),wrongTls: tlsFor('wrong') };
 }

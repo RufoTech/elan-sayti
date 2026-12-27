@@ -9,6 +9,7 @@ import { insertListing } from './listings.js';
 import { readConfig } from './src/salehub/config.js';
 import { mountWebhook } from './src/salehub/webhook.js';
 import { mountSaleHubApi } from './src/salehub/routes.js';
+import { emit, runSaleHubWorker } from './src/salehub/worker.js';
 
 const app = express();
 app.use(cors());
@@ -277,6 +278,20 @@ app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 const port = Number(process.env.PORT ?? 4000);
 migrate()
   .then(() => {
+    const inlineEnabled = saleHub.enabled && process.env.SALEHUB_INLINE_WORKER === 'true';
+    if (inlineEnabled && saleHub.environment !== 'sandbox') throw new Error('Inline worker is restricted to sandbox');
+    const workerConfig = inlineEnabled ? readConfig(process.env,{ worker: true }) : null;
     const server = app.listen(port, () => console.log(`listening on ${server.address().port}`));
+    if (!workerConfig) return;
+
+    const stop = new AbortController();
+    const worker = runSaleHubWorker(pool,workerConfig,stop.signal).catch(() => emit('inline_worker_failed'));
+    const shutdown = async () => {
+      stop.abort();
+      await Promise.all([worker,new Promise(resolve => server.close(resolve))]);
+      await pool.end();
+    };
+    process.once('SIGTERM',shutdown);
+    process.once('SIGINT',shutdown);
   })
   .catch(() => { console.error('database migration or startup failed'); process.exit(1); });

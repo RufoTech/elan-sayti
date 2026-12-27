@@ -1,16 +1,36 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, X509Certificate } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { decideAccount, handle, reject, validateBusiness } from './handlers.js';
 import { downloadImages, InvalidMedia } from './media.js';
 import { drainOne, retryDelay } from './outbox.js';
 import { digest, enqueue, one, transaction } from './repository.js';
 import { isDate, isUuid, safeJson, validItem, validPage } from './schemas.js';
+import { createGateway } from './gateway.js';
 
 const CLAIM_REPLAY_MS = 120_000;
 const LEASE_MARGIN_MS = 1500;
 
 export function emit(metric, fields = {}) {
   console.log(JSON.stringify({ component: 'salehub', metric, at: new Date().toISOString(), ...fields }));
+}
+
+export async function runSaleHubWorker(pool, config, signal) {
+  if (!config.enabled) {
+    emit('disabled');
+    return createWorker(pool,config,null).run(signal);
+  }
+  const certificate = new X509Certificate(config.tls.cert);
+  const reportExpiry = () => {
+    const days_remaining = Math.floor((Date.parse(certificate.validTo) - Date.now()) / 86_400_000);
+    if (days_remaining <= 30) emit('certificate_renewal_due',{ days_remaining });
+  };
+  reportExpiry();
+  const renewalTimer = setInterval(reportExpiry,86_400_000).unref();
+  try {
+    await createWorker(pool,config,createGateway(config)).run(signal);
+  } finally {
+    clearInterval(renewalTimer);
+  }
 }
 
 class LeaseExpired extends Error {}

@@ -27,6 +27,8 @@ services:
         value: "false"
       - key: SALEHUB_PAUSED
         value: "true"
+      - key: SALEHUB_INLINE_WORKER
+        value: "true"
 databases:
   - name: elan-db
     plan: free

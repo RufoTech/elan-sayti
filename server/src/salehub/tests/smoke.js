@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID, createHmac } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import sharp from 'sharp';
@@ -60,12 +61,14 @@ test('local PostgreSQL, real API and mTLS gateway lifecycle', { timeout: 60_000 
   const dataKey = randomBytes(32);
   const jwtSecret = randomBytes(32).toString('hex');
   const scope = 'sandbox:' + state.identity.partner_id;
-  const api = await startApi({
+  const apiEnv = {
     DATABASE_URL: database.href, JWT_SECRET: jwtSecret,
     SALEHUB_ENABLED: 'true', SALEHUB_PAUSED: 'false', SALEHUB_ENV: 'sandbox',
+    SALEHUB_INLINE_WORKER: 'false',
     SALEHUB_PARTNER_ID: state.identity.partner_id, SALEHUB_WEBHOOK_SECRET: secret,
     SALEHUB_DATA_KEY: dataKey.toString('hex'), SALEHUB_MODERATOR_IDS: '1',
-  },t);
+  };
+  const api = await startApi(apiEnv,t);
   assert.equal((await fetch(api + '/api/health')).status,200);
   const { default: jwt } = await import('jsonwebtoken');
   const user = async email => one(pool,"INSERT INTO users(email,name,verified) VALUES($1,'Smoke',true) RETURNING *",[email]);
@@ -275,5 +278,22 @@ test('local PostgreSQL, real API and mTLS gateway lifecycle', { timeout: 60_000 
   assert(log.some(entry => entry.metric === 'poll_empty'));
   assert(log.some(entry => entry.metric === 'duplicate_job'));
   assert(log.some(entry => entry.metric === 'idempotency_conflict'));
+  assert.deepEqual(state.problems,[]);
+
+  const mappingFile = join(dirname(sim.files.cert),'mapping.json');
+  writeFileSync(mappingFile,JSON.stringify(mapping));
+  const inlineJob = item('account.recheck',{ account_ref: account.account_ref });
+  state.queued.push(inlineJob);
+  const combinedApi = await startApi({
+    ...apiEnv, SALEHUB_INLINE_WORKER: 'true', SALEHUB_CLIENT_ID: config.clientId,
+    SALEHUB_GATEWAY: origin.href, SALEHUB_TOKEN_URL: config.tokenUrl.href,
+    SALEHUB_PUBLIC_API_ORIGIN: origin.href, SALEHUB_RELEASE_ID: mapping.release_id,
+    SALEHUB_SCOPES: SCOPES.join(' '), SALEHUB_ACCEPTED_VERSIONS: '1.0', SALEHUB_MAX_ITEMS: '1',
+    SALEHUB_CERT_FILE: sim.files.cert, SALEHUB_KEY_FILE: sim.files.key, SALEHUB_CA_FILE: sim.files.ca,
+    SALEHUB_MAPPING_FILE: mappingFile,
+  },t);
+  assert.equal((await fetch(combinedApi + '/api/health')).status,200);
+  for (let i = 0; i < 30 && !outcomes(inlineJob.request_id).length; i++) await delay(200);
+  assert.equal(outcomes(inlineJob.request_id)[0]?.type,'CONNECTED');
   assert.deepEqual(state.problems,[]);
 });
