@@ -8,6 +8,7 @@ import Auth from './pages/Auth.jsx';
 import CreateListing from './pages/CreateListing.jsx';
 import MyListings from './pages/MyListings.jsx';
 import Favorites from './pages/Favorites.jsx';
+import { SaleHubLink, SaleHubModeration } from './pages/SaleHub.jsx';
 import './styles.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -20,6 +21,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/yeni" element={<CreateListing />} />
         <Route path="/elanlarim" element={<MyListings />} />
         <Route path="/sevimliler" element={<Favorites />} />
+        <Route path="/salehub/bagla" element={<SaleHubLink />} />
+        <Route path="/salehub/moderasiya" element={<SaleHubModeration />} />
       </Route>
     </Routes>
   </BrowserRouter>,

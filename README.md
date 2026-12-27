@@ -18,3 +18,8 @@ cd server && cp .env.example .env  # DATABASE_URL, RESEND_API_KEY, CLOUDINARY_*,
 npm install && npm start
 cd web && npm install && npm run dev
 ```
+
+## SaleHub
+
+Pull + Webhook adapterinin operator təhvili və qoşulma addımları [SALEHUB-HANDOFF.md](SALEHUB-HANDOFF.md) faylındadır.
+Backend-də `npm run salehub:test` protokolu, `npm run salehub:smoke` isə yerli PostgreSQL və mTLS simulyatoru ilə tam axını yoxlayır.

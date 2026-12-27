@@ -5,10 +5,17 @@ import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
 import pool, { migrate } from './db.js';
 import { issueOtp, verifyOtp, signToken, authRequired, authOptional } from './auth.js';
+import { insertListing } from './listings.js';
+import { readConfig } from './src/salehub/config.js';
+import { mountWebhook } from './src/salehub/webhook.js';
+import { mountSaleHubApi } from './src/salehub/routes.js';
 
 const app = express();
 app.use(cors());
+const saleHub = readConfig();
+mountWebhook(app, pool, saleHub);
 app.use(express.json({ limit: '2mb' }));
+mountSaleHubApi(app, pool, saleHub);
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024, files: 10 } });
 
@@ -105,7 +112,8 @@ app.get('/api/categories', async (_req, res) => {
 // ---------- listings ----------
 const listingSelect = `
   SELECT l.id, l.title, l.description, l.price, l.currency, l.city, l.images, l.views,
-         l.vip, l.created_at, l.category_id, c.name AS category_name, c.slug AS category_slug,
+         l.status, l.vip, l.created_at, l.category_id, c.name AS category_name, c.slug AS category_slug,
+         l.phone<>'' AS has_phone,
          l.subcategory_id, sc.name AS subcategory_name, sc.slug AS subcategory_slug, l.attributes,
          u.name AS seller_name, u.phone AS seller_phone, u.created_at AS seller_since, l.user_id
   FROM listings l JOIN categories c ON c.id=l.category_id
@@ -142,8 +150,10 @@ app.get('/api/listings', async (req, res) => {
 app.get('/api/listings/:id', authOptional, async (req, res) => {
   const id = +req.params.id;
   if (!id) return res.status(400).json({ error: 'Yanlış id' });
-  await pool.query('UPDATE listings SET views=views+1 WHERE id=$1', [id]);
-  const { rows } = await pool.query(`${listingSelect} WHERE l.id=$1`, [id]);
+  const visible = "(l.status='active' OR (l.user_id=$2 AND l.status='inactive'))";
+  const params = [id, req.user?.uid ?? null];
+  await pool.query(`UPDATE listings l SET views=views+1 WHERE l.id=$1 AND ${visible}`, params);
+  const { rows } = await pool.query(`${listingSelect} WHERE l.id=$1 AND ${visible}`, params);
   if (!rows.length) return res.status(404).json({ error: 'Elan tapılmadı' });
   const listing = rows[0];
   let isFavorite = false;
@@ -187,32 +197,32 @@ app.post('/api/listings', authRequired, async (req, res) => {
     const chk = await pool.query('SELECT 1 FROM categories WHERE id=$1 AND parent_id=$2', [+subcategory_id, +category_id]);
     if (!chk.rows.length) return res.status(400).json({ error: 'Alt kateqoriya bu kateqoriyaya aid deyil' });
   }
-  const { rows } = await pool.query(
-    `INSERT INTO listings (user_id, category_id, subcategory_id, title, description, price, currency, city, phone, images, attributes)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
-    [req.user.uid, +category_id, subcategory_id ? +subcategory_id : null, title.trim(), (description || '').trim(), price === '' || price == null ? null : +price,
-     currency || 'AZN', (city || 'Bakı').trim(), phone.trim(), JSON.stringify(images.slice(0, 10)), JSON.stringify(cleanAttrs(attributes))],
-  );
-  res.status(201).json({ id: rows[0].id });
+  const id = await insertListing(pool, {
+    userId: req.user.uid, categoryId: +category_id, subcategoryId: subcategory_id ? +subcategory_id : null,
+    title: title.trim(), description: (description || '').trim(), price: price === '' || price == null ? null : +price,
+    currency: currency || 'AZN', city: (city || 'Bakı').trim(), phone: phone.trim(),
+    images: images.slice(0, 10), attributes: cleanAttrs(attributes),
+  });
+  res.status(201).json({ id });
 });
 
 app.put('/api/listings/:id', authRequired, async (req, res) => {
   const { title, description, price, currency, city, phone, category_id, images, status } = req.body || {};
-  const own = await pool.query('SELECT user_id FROM listings WHERE id=$1', [+req.params.id]);
-  if (!own.rows.length || own.rows[0].user_id !== req.user.uid) return res.status(403).json({ error: 'İcazə yoxdur' });
-  await pool.query(
+  const updated = await pool.query(
     `UPDATE listings SET title=COALESCE($2,title), description=COALESCE($3,description),
        price=$4, currency=COALESCE($5,currency), city=COALESCE($6,city), phone=COALESCE($7,phone),
        category_id=COALESCE($8,category_id), images=COALESCE($9,images), status=COALESCE($10,status), updated_at=now()
-     WHERE id=$1`,
+     WHERE id=$1 AND user_id=$11 AND NOT EXISTS (SELECT 1 FROM sh_listings WHERE local_listing_id=$1)`,
     [+req.params.id, title, description, price === undefined ? null : (price === '' ? null : +price),
-     currency, city, phone, category_id ? +category_id : null, images ? JSON.stringify(images) : null, status],
+     currency, city, phone, category_id ? +category_id : null, images ? JSON.stringify(images) : null, status, req.user.uid],
   );
+  if (!updated.rowCount) return res.status(403).json({ error: 'İcazə yoxdur' });
   res.json({ ok: true });
 });
 
 app.delete('/api/listings/:id', authRequired, async (req, res) => {
-  const r = await pool.query('DELETE FROM listings WHERE id=$1 AND user_id=$2', [+req.params.id, req.user.uid]);
+  const r = await pool.query(`DELETE FROM listings WHERE id=$1 AND user_id=$2
+    AND NOT EXISTS (SELECT 1 FROM sh_listings WHERE local_listing_id=$1)`, [+req.params.id, req.user.uid]);
   if (!r.rowCount) return res.status(403).json({ error: 'İcazə yoxdur' });
   res.json({ ok: true });
 });
@@ -232,13 +242,15 @@ app.post('/api/listings/:id/favorite', authRequired, async (req, res) => {
 });
 
 app.get('/api/me/listings', authRequired, async (req, res) => {
-  const { rows } = await pool.query(`${listingSelect} WHERE l.user_id=$1 ORDER BY l.created_at DESC`, [req.user.uid]);
+  const select = listingSelect.replace('SELECT l.id,', `SELECT l.id,
+    EXISTS(SELECT 1 FROM sh_listings WHERE local_listing_id=l.id) AS salehub_managed,`);
+  const { rows } = await pool.query(`${select} WHERE l.user_id=$1 ORDER BY l.created_at DESC`, [req.user.uid]);
   res.json({ listings: rows });
 });
 
 app.get('/api/me/favorites', authRequired, async (req, res) => {
   const { rows } = await pool.query(
-    `${listingSelect} JOIN favorites f ON f.listing_id=l.id WHERE f.user_id=$1 ORDER BY f.created_at DESC`,
+    `${listingSelect} JOIN favorites f ON f.listing_id=l.id WHERE f.user_id=$1 AND l.status='active' ORDER BY f.created_at DESC`,
     [req.user.uid],
   );
   res.json({ listings: rows });
@@ -262,7 +274,9 @@ app.post('/api/uploads', authRequired, upload.array('images', 10), async (req, r
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
-const port = process.env.PORT || 4000;
+const port = Number(process.env.PORT ?? 4000);
 migrate()
-  .then(() => app.listen(port, () => console.log(`listening on ${port}`)))
-  .catch((e) => { console.error('migration failed', e); process.exit(1); });
+  .then(() => {
+    const server = app.listen(port, () => console.log(`listening on ${server.address().port}`));
+  })
+  .catch(() => { console.error('database migration or startup failed'); process.exit(1); });

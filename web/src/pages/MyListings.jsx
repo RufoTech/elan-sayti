@@ -34,13 +34,15 @@ export default function MyListings() {
           {listings.map((l) => (
             <div key={l.id}>
               <ListingCard l={l} />
-              <div className="listing-actions">
+              {l.salehub_managed ? <div className="listing-actions">SaleHub · {({
+                active: 'Yayımdadır', in_review: 'Moderasiya gözləyir', removed: 'Silinib', rejected: 'Rədd edilib',
+              })[l.status]}</div> : <div className="listing-actions">
                 <button className="btn btn-outline" style={{ flex: 1, padding: 8 }}
                   onClick={() => api.put(`/listings/${l.id}`, { status: l.status === 'active' ? 'inactive' : 'active' }).then(load)}>
                   {l.status === 'active' ? 'Deaktiv et' : 'Aktiv et'}
                 </button>
                 <button className="btn btn-danger" style={{ padding: 8 }} onClick={() => del(l.id)}>Sil</button>
-              </div>
+              </div>}
             </div>
           ))}
         </div>

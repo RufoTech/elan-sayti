@@ -5,9 +5,17 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "node index.js"
+    "dev": "node index.js",
+    "salehub:worker": "node src/salehub/run-worker.js",
+    "salehub:migrate": "node src/salehub/migrate.js",
+    "salehub:doctor": "node src/salehub/doctor.js",
+    "salehub:test": "node --test src/salehub/tests/*.test.js",
+    "salehub:smoke": "node --test src/salehub/tests/smoke.js",
+    "salehub:categories": "node src/salehub/export-categories.js"
   },
   "dependencies": {
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1",
     "bcryptjs": "^2.4.3",
     "cloudinary": "^2.5.1",
     "cors": "^2.8.5",
@@ -15,6 +23,8 @@
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1",
-    "pg": "^8.13.1"
+    "pg": "^8.13.1",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
   }
 }

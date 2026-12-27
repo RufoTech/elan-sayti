@@ -1,0 +1,2327 @@
+{
+  "currency": "AZN",
+  "priceUnit": "qəpik",
+  "media": {
+    "types": [
+      "image/jpeg",
+      "image/png"
+    ],
+    "maxBytes": 8388608,
+    "maxPixels": 20000000,
+    "maxCount": 10
+  },
+  "categories": [
+    {
+      "id": 1,
+      "slug": "daşınmaz-emlak",
+      "name": "Daşınmaz əmlak",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 2,
+      "slug": "nəqliyyat",
+      "name": "Nəqliyyat",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 3,
+      "slug": "elektronika",
+      "name": "Elektronika",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 4,
+      "slug": "ev-və-bağ",
+      "name": "Ev və bağ",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 5,
+      "slug": "geyim",
+      "name": "Geyim və aksesuar",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 6,
+      "slug": "uşaq-dünyası",
+      "name": "Uşaq dünyası",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 7,
+      "slug": "heyvanlar",
+      "name": "Heyvanlar",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 8,
+      "slug": "xidmətlər",
+      "name": "Xidmətlər",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 9,
+      "slug": "iş",
+      "name": "İş elanları",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 10,
+      "slug": "hobbi",
+      "name": "Hobbi və asudə",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 11,
+      "slug": "digər",
+      "name": "Digər",
+      "parent_id": null,
+      "parent_slug": null,
+      "fields": []
+    },
+    {
+      "id": 12,
+      "slug": "yeni-tikili",
+      "name": "Yeni tikili mənzil",
+      "parent_id": 1,
+      "parent_slug": "daşınmaz-emlak",
+      "fields": [
+        {
+          "name": "otaq",
+          "type": "select",
+          "label": "Otaq sayı",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6+"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "sahe",
+          "type": "number",
+          "label": "Sahə (m²)",
+          "required": false,
+          "unit": "m²"
+        },
+        {
+          "name": "mertebe",
+          "type": "number",
+          "label": "Mərtəbə",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "mertebe_sayi",
+          "type": "number",
+          "label": "Mərtəbə sayı",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "temir",
+          "type": "select",
+          "label": "Təmir",
+          "options": [
+            "Təmirli",
+            "Təmirsiz",
+            "Qismən təmirli"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "slug": "kohene-tikili",
+      "name": "Köhnə tikili mənzil",
+      "parent_id": 1,
+      "parent_slug": "daşınmaz-emlak",
+      "fields": [
+        {
+          "name": "otaq",
+          "type": "select",
+          "label": "Otaq sayı",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6+"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "sahe",
+          "type": "number",
+          "label": "Sahə (m²)",
+          "required": false,
+          "unit": "m²"
+        },
+        {
+          "name": "mertebe",
+          "type": "number",
+          "label": "Mərtəbə",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "temir",
+          "type": "select",
+          "label": "Təmir",
+          "options": [
+            "Təmirli",
+            "Təmirsiz",
+            "Qismən təmirli"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "slug": "ev-villa",
+      "name": "Ev / Villa",
+      "parent_id": 1,
+      "parent_slug": "daşınmaz-emlak",
+      "fields": [
+        {
+          "name": "otaq",
+          "type": "select",
+          "label": "Otaq sayı",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7+"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "sahe",
+          "type": "number",
+          "label": "Sahə (m²)",
+          "required": false,
+          "unit": "m²"
+        },
+        {
+          "name": "torpaq_sahe",
+          "type": "number",
+          "label": "Torpaq (sot)",
+          "required": false,
+          "unit": "sot"
+        },
+        {
+          "name": "temir",
+          "type": "select",
+          "label": "Təmir",
+          "options": [
+            "Təmirli",
+            "Təmirsiz",
+            "Qismən təmirli"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "slug": "torpaq",
+      "name": "Torpaq",
+      "parent_id": 1,
+      "parent_slug": "daşınmaz-emlak",
+      "fields": [
+        {
+          "name": "torpaq_sahe",
+          "type": "number",
+          "label": "Sahə (sot)",
+          "required": false,
+          "unit": "sot"
+        },
+        {
+          "name": "tip",
+          "type": "select",
+          "label": "Növü",
+          "options": [
+            "Torpaq sahəsi",
+            "Bağ",
+            "Ferma"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "slug": "ofis",
+      "name": "Ofis",
+      "parent_id": 1,
+      "parent_slug": "daşınmaz-emlak",
+      "fields": [
+        {
+          "name": "sahe",
+          "type": "number",
+          "label": "Sahə (m²)",
+          "required": false,
+          "unit": "m²"
+        },
+        {
+          "name": "temir",
+          "type": "select",
+          "label": "Təmir",
+          "options": [
+            "Təmirli",
+            "Təmirsiz"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "slug": "ticaret-obyekti",
+      "name": "Ticarət obyekti",
+      "parent_id": 1,
+      "parent_slug": "daşınmaz-emlak",
+      "fields": [
+        {
+          "name": "sahe",
+          "type": "number",
+          "label": "Sahə (m²)",
+          "required": false,
+          "unit": "m²"
+        },
+        {
+          "name": "obyekt_tip",
+          "type": "text",
+          "label": "Obyekt növü",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "slug": "qaraj",
+      "name": "Qaraj",
+      "parent_id": 1,
+      "parent_slug": "daşınmaz-emlak",
+      "fields": [
+        {
+          "name": "sahe",
+          "type": "number",
+          "label": "Sahə (m²)",
+          "required": false,
+          "unit": "m²"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "slug": "avtomobil",
+      "name": "Avtomobil",
+      "parent_id": 2,
+      "parent_slug": "nəqliyyat",
+      "fields": [
+        {
+          "name": "marka",
+          "type": "select",
+          "label": "Marka",
+          "options": [
+            "Mercedes-Benz",
+            "BMW",
+            "Toyota",
+            "Hyundai",
+            "Kia",
+            "Lada (VAZ)",
+            "Nissan",
+            "Honda",
+            "Volkswagen",
+            "Audi",
+            "Ford",
+            "Chevrolet",
+            "Mazda",
+            "Mitsubishi",
+            "Lexus",
+            "Opel",
+            "Renault",
+            "Peugeot",
+            "Subaru",
+            "Volvo",
+            "Porsche",
+            "Land Rover",
+            "Geely",
+            "Chery",
+            "BYD",
+            "Digər"
+          ],
+          "required": true,
+          "unit": null
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "label": "Model",
+          "dependsOn": "marka",
+          "optionsMap": {
+            "BMW": [
+              "320i",
+              "328i",
+              "528i",
+              "530i",
+              "535i",
+              "740i",
+              "X3",
+              "X5",
+              "X6",
+              "M3",
+              "M5"
+            ],
+            "Kia": [
+              "K5",
+              "Optima",
+              "Sportage",
+              "Sorento",
+              "Rio",
+              "Cerato",
+              "Seltos",
+              "Carnival",
+              "K900"
+            ],
+            "Audi": [
+              "A4",
+              "A6",
+              "A8",
+              "Q3",
+              "Q5",
+              "Q7",
+              "TT"
+            ],
+            "Ford": [
+              "Fusion",
+              "Focus",
+              "Fiesta",
+              "Mustang",
+              "Explorer",
+              "Transit"
+            ],
+            "Honda": [
+              "Accord",
+              "Civic",
+              "CR-V",
+              "Pilot",
+              "Fit"
+            ],
+            "Lexus": [
+              "ES300h",
+              "ES350",
+              "RX350",
+              "LX570",
+              "GX460",
+              "IS250"
+            ],
+            "Nissan": [
+              "Tiida",
+              "Sunny",
+              "Altima",
+              "Patrol",
+              "Qashqai",
+              "X-Trail",
+              "Juke",
+              "Navara"
+            ],
+            "Toyota": [
+              "Camry",
+              "Corolla",
+              "Prius",
+              "Land Cruiser",
+              "Prado",
+              "RAV4",
+              "Highlander",
+              "Hilux",
+              "Avalon",
+              "C-HR"
+            ],
+            "Hyundai": [
+              "Sonata",
+              "Elantra",
+              "Tucson",
+              "Santa Fe",
+              "Accent",
+              "i30",
+              "Kona",
+              "Palisade",
+              "Staria",
+              "H100"
+            ],
+            "Chevrolet": [
+              "Malibu",
+              "Cruze",
+              "Aveo",
+              "Captiva",
+              "Tahoe",
+              "Nexia",
+              "Lacetti",
+              "Cobalt"
+            ],
+            "Lada (VAZ)": [
+              "Vesta",
+              "Granta",
+              "Niva",
+              "2107",
+              "2106",
+              "2101",
+              "Priora",
+              "Kalina",
+              "Largus"
+            ],
+            "Volkswagen": [
+              "Passat",
+              "Golf",
+              "Tiguan",
+              "Jetta",
+              "Polo",
+              "Touareg",
+              "Transporter"
+            ],
+            "Mercedes-Benz": [
+              "C200",
+              "C300",
+              "E200",
+              "E300",
+              "E350",
+              "S500",
+              "S550",
+              "G63",
+              "GLC300",
+              "GLE350",
+              "A200",
+              "CLA250",
+              "Vito",
+              "Sprinter",
+              "190"
+            ]
+          },
+          "required": false,
+          "unit": null
+        },
+        {
+          "max": 2027,
+          "min": 1950,
+          "name": "il",
+          "type": "number",
+          "label": "Buraxılış ili",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "ban",
+          "type": "select",
+          "label": "Ban növü",
+          "options": [
+            "Sedan",
+            "Universal",
+            "Hatchback",
+            "Kupe",
+            "Krossover",
+            "SUV",
+            "Pikap",
+            "Minivan",
+            "Karboniet",
+            "Kabriolet",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "yanacaq",
+          "type": "select",
+          "label": "Yanacaq",
+          "options": [
+            "Benzin",
+            "Dizel",
+            "Qaz",
+            "Elektro",
+            "Hibrid"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "muherrak",
+          "step": 0.1,
+          "type": "number",
+          "label": "Mühərrik (L)",
+          "required": false,
+          "unit": "L"
+        },
+        {
+          "name": "yurus",
+          "type": "number",
+          "label": "Yürüş (km)",
+          "required": false,
+          "unit": "km"
+        },
+        {
+          "name": "suret",
+          "type": "select",
+          "label": "Sürət qutusu",
+          "options": [
+            "Avtomat",
+            "Mexaniki",
+            "Robot",
+            "Tiptronik"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "reng",
+          "type": "select",
+          "label": "Rəng",
+          "options": [
+            "Ağ",
+            "Qara",
+            "Gümüşü",
+            "Boz",
+            "Mavi",
+            "Qırmızı",
+            "Yaşıl",
+            "Sarı",
+            "Qəhvəyi",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "slug": "motosikl",
+      "name": "Motosikl / Skuter",
+      "parent_id": 2,
+      "parent_slug": "nəqliyyat",
+      "fields": [
+        {
+          "name": "marka",
+          "type": "select",
+          "label": "Marka",
+          "options": [
+            "Honda",
+            "Yamaha",
+            "Suzuki",
+            "Kawasaki",
+            "KTM",
+            "BMW",
+            "Harley-Davidson",
+            "Zontes",
+            "Kuba",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "label": "Model",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "il",
+          "type": "number",
+          "label": "İl",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "yurus",
+          "type": "number",
+          "label": "Yürüş (km)",
+          "required": false,
+          "unit": "km"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "slug": "yuk-avtobus",
+      "name": "Yük maşını / Avtobus",
+      "parent_id": 2,
+      "parent_slug": "nəqliyyat",
+      "fields": [
+        {
+          "name": "marka",
+          "type": "text",
+          "label": "Marka",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "label": "Model",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "il",
+          "type": "number",
+          "label": "İl",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "yanacaq",
+          "type": "select",
+          "label": "Yanacaq",
+          "options": [
+            "Benzin",
+            "Dizel",
+            "Qaz"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "yurus",
+          "type": "number",
+          "label": "Yürüş (km)",
+          "required": false,
+          "unit": "km"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "slug": "su-nəqliyyati",
+      "name": "Su nəqliyyatı",
+      "parent_id": 2,
+      "parent_slug": "nəqliyyat",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Növü",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "il",
+          "type": "number",
+          "label": "İl",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "slug": "ehtiyat-hisseleri",
+      "name": "Ehtiyat hissələri",
+      "parent_id": 2,
+      "parent_slug": "nəqliyyat",
+      "fields": [
+        {
+          "name": "hisseyi",
+          "type": "text",
+          "label": "Hissənin adı",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "marka",
+          "type": "select",
+          "label": "Avtomobil markası",
+          "options": [
+            "Mercedes-Benz",
+            "BMW",
+            "Toyota",
+            "Hyundai",
+            "Kia",
+            "Lada (VAZ)",
+            "Nissan",
+            "Honda",
+            "Volkswagen",
+            "Audi",
+            "Ford",
+            "Chevrolet",
+            "Mazda",
+            "Mitsubishi",
+            "Lexus",
+            "Opel",
+            "Renault",
+            "Peugeot",
+            "Subaru",
+            "Volvo",
+            "Porsche",
+            "Land Rover",
+            "Geely",
+            "Chery",
+            "BYD",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "slug": "telefon",
+      "name": "Telefon",
+      "parent_id": 3,
+      "parent_slug": "elektronika",
+      "fields": [
+        {
+          "name": "marka",
+          "type": "select",
+          "label": "Marka",
+          "options": [
+            "Apple",
+            "Samsung",
+            "Xiaomi",
+            "Huawei",
+            "Honor",
+            "Oppo",
+            "Vivo",
+            "Realme",
+            "OnePlus",
+            "Nokia",
+            "Google",
+            "Digər"
+          ],
+          "required": true,
+          "unit": null
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "label": "Model",
+          "dependsOn": "marka",
+          "optionsMap": {
+            "Oppo": [
+              "Find X8 Pro",
+              "Reno 12",
+              "Reno 11",
+              "A98",
+              "A78",
+              "A58"
+            ],
+            "Vivo": [
+              "X200 Pro",
+              "X100 Pro",
+              "V40",
+              "V30",
+              "Y28",
+              "Y18"
+            ],
+            "Apple": [
+              "iPhone 17 Pro Max",
+              "iPhone 17 Pro",
+              "iPhone 17",
+              "iPhone 16 Pro Max",
+              "iPhone 16 Pro",
+              "iPhone 16",
+              "iPhone 15 Pro Max",
+              "iPhone 15 Pro",
+              "iPhone 15",
+              "iPhone 14 Pro Max",
+              "iPhone 14 Pro",
+              "iPhone 14",
+              "iPhone 13 Pro Max",
+              "iPhone 13 Pro",
+              "iPhone 13",
+              "iPhone 12 Pro Max",
+              "iPhone 12",
+              "iPhone 11 Pro Max",
+              "iPhone 11",
+              "iPhone XS Max",
+              "iPhone XR",
+              "iPhone X"
+            ],
+            "Honor": [
+              "Magic 7 Pro",
+              "Magic 6 Pro",
+              "Honor 200",
+              "Honor 90",
+              "Honor X9b",
+              "Honor X8b"
+            ],
+            "Nokia": [
+              "G42",
+              "G22",
+              "C32",
+              "C22"
+            ],
+            "Google": [
+              "Pixel 9 Pro",
+              "Pixel 9",
+              "Pixel 8 Pro",
+              "Pixel 8",
+              "Pixel 7"
+            ],
+            "Huawei": [
+              "Pura 70 Ultra",
+              "P60 Pro",
+              "Mate 60 Pro",
+              "Mate 50 Pro",
+              "Nova 12",
+              "Nova 11",
+              "Y9",
+              "Y7"
+            ],
+            "Realme": [
+              "GT 7 Pro",
+              "Realme 13 Pro",
+              "Realme 12",
+              "Realme C67",
+              "Realme C53"
+            ],
+            "Xiaomi": [
+              "Xiaomi 15 Pro",
+              "Xiaomi 15",
+              "Xiaomi 14",
+              "Xiaomi 13",
+              "Redmi Note 14 Pro",
+              "Redmi Note 13 Pro",
+              "Redmi Note 12",
+              "Redmi 13C",
+              "Redmi 12",
+              "Poco X7 Pro",
+              "Poco X6 Pro",
+              "Poco F6",
+              "Poco F5",
+              "Poco M6"
+            ],
+            "OnePlus": [
+              "13",
+              "12",
+              "11",
+              "Nord 4",
+              "Nord CE4"
+            ],
+            "Samsung": [
+              "Galaxy S25 Ultra",
+              "Galaxy S25",
+              "Galaxy S24 Ultra",
+              "Galaxy S24",
+              "Galaxy S23 Ultra",
+              "Galaxy S23",
+              "Galaxy S22 Ultra",
+              "Galaxy S21",
+              "Galaxy Z Fold6",
+              "Galaxy Z Flip6",
+              "Galaxy A56",
+              "Galaxy A55",
+              "Galaxy A54",
+              "Galaxy A35",
+              "Galaxy A34",
+              "Galaxy A15",
+              "Galaxy A14",
+              "Galaxy Note 20 Ultra"
+            ]
+          },
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "yaddas",
+          "type": "select",
+          "label": "Yaddaş",
+          "options": [
+            "16 GB",
+            "32 GB",
+            "64 GB",
+            "128 GB",
+            "256 GB",
+            "512 GB",
+            "1 TB"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "ram",
+          "type": "select",
+          "label": "RAM",
+          "options": [
+            "2 GB",
+            "3 GB",
+            "4 GB",
+            "6 GB",
+            "8 GB",
+            "12 GB",
+            "16 GB"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "ekran",
+          "step": 0.1,
+          "type": "number",
+          "label": "Ekran (düym)",
+          "required": false,
+          "unit": "düym"
+        },
+        {
+          "name": "reng",
+          "type": "select",
+          "label": "Rəng",
+          "options": [
+            "Qara",
+            "Ağ",
+            "Mavi",
+            "Qızılı",
+            "Yaşıl",
+            "Bənövşəyi",
+            "Qırmızı",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "slug": "noutbuk",
+      "name": "Noutbuk",
+      "parent_id": 3,
+      "parent_slug": "elektronika",
+      "fields": [
+        {
+          "name": "marka",
+          "type": "select",
+          "label": "Marka",
+          "options": [
+            "Apple",
+            "HP",
+            "Lenovo",
+            "Dell",
+            "Asus",
+            "Acer",
+            "MSI",
+            "Samsung",
+            "Huawei",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "label": "Model",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "ram",
+          "type": "select",
+          "label": "RAM",
+          "options": [
+            "4 GB",
+            "8 GB",
+            "16 GB",
+            "32 GB",
+            "64 GB"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "yaddas",
+          "type": "select",
+          "label": "Yaddaş",
+          "options": [
+            "128 GB",
+            "256 GB",
+            "512 GB",
+            "1 TB",
+            "2 TB"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "prosessor",
+          "type": "text",
+          "label": "Prosessor",
+          "options": [
+            "Intel i3",
+            "Intel i5",
+            "Intel i7",
+            "Intel i9",
+            "Ryzen 3",
+            "Ryzen 5",
+            "Ryzen 7",
+            "Apple M1",
+            "Apple M2",
+            "Apple M3",
+            "Apple M4"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "ekran",
+          "step": 0.1,
+          "type": "number",
+          "label": "Ekran (düym)",
+          "required": false,
+          "unit": "düym"
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "slug": "planset",
+      "name": "Planşet",
+      "parent_id": 3,
+      "parent_slug": "elektronika",
+      "fields": [
+        {
+          "name": "marka",
+          "type": "select",
+          "label": "Marka",
+          "options": [
+            "Apple",
+            "Samsung",
+            "Xiaomi",
+            "Huawei",
+            "Lenovo",
+            "Honor",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "label": "Model",
+          "options": [
+            "iPad Pro",
+            "iPad Air",
+            "iPad",
+            "iPad mini",
+            "Galaxy Tab S9",
+            "Galaxy Tab A9",
+            "Redmi Pad",
+            "MatePad"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "yaddas",
+          "type": "select",
+          "label": "Yaddaş",
+          "options": [
+            "32 GB",
+            "64 GB",
+            "128 GB",
+            "256 GB",
+            "512 GB",
+            "1 TB"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "ekran",
+          "step": 0.1,
+          "type": "number",
+          "label": "Ekran (düym)",
+          "required": false,
+          "unit": "düym"
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "slug": "televizor",
+      "name": "Televizor",
+      "parent_id": 3,
+      "parent_slug": "elektronika",
+      "fields": [
+        {
+          "name": "marka",
+          "type": "select",
+          "label": "Marka",
+          "options": [
+            "Samsung",
+            "LG",
+            "Sony",
+            "TCL",
+            "Hisense",
+            "Philips",
+            "Xiaomi",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "ekran",
+          "type": "number",
+          "label": "Ekran (düym)",
+          "required": false,
+          "unit": "düym"
+        },
+        {
+          "name": "tip",
+          "type": "select",
+          "label": "Tipi",
+          "options": [
+            "LED",
+            "OLED",
+            "QLED",
+            "Smart TV",
+            "Adi"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "slug": "audio",
+      "name": "Audio / Qulaqlıq",
+      "parent_id": 3,
+      "parent_slug": "elektronika",
+      "fields": [
+        {
+          "name": "marka",
+          "type": "text",
+          "label": "Marka",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Növü",
+          "options": [
+            "Qulaqlıq",
+            "Səs sistemi",
+            "Soundbar",
+            "Mikrofon",
+            "Portativ dinamik"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "slug": "foto-kamera",
+      "name": "Foto / Kamera",
+      "parent_id": 3,
+      "parent_slug": "elektronika",
+      "fields": [
+        {
+          "name": "marka",
+          "type": "select",
+          "label": "Marka",
+          "options": [
+            "Canon",
+            "Nikon",
+            "Sony",
+            "Fujifilm",
+            "Panasonic",
+            "GoPro",
+            "DJI",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "label": "Model",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "slug": "oyun-konsollari",
+      "name": "Oyun konsolları",
+      "parent_id": 3,
+      "parent_slug": "elektronika",
+      "fields": [
+        {
+          "name": "model",
+          "type": "select",
+          "label": "Model",
+          "options": [
+            "PlayStation 5",
+            "PlayStation 5 Pro",
+            "PlayStation 4",
+            "Xbox Series X",
+            "Xbox Series S",
+            "Nintendo Switch",
+            "Nintendo Switch 2",
+            "Steam Deck"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "yaddas",
+          "type": "select",
+          "label": "Yaddaş",
+          "options": [
+            "512 GB",
+            "825 GB",
+            "1 TB",
+            "2 TB"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "slug": "komputer-hisseleri",
+      "name": "Kompüter hissələri",
+      "parent_id": 3,
+      "parent_slug": "elektronika",
+      "fields": [
+        {
+          "name": "hisseyi",
+          "type": "select",
+          "label": "Hissə",
+          "options": [
+            "Videokart",
+            "Prosessor",
+            "Ana plata",
+            "RAM",
+            "SSD/HDD",
+            "Monitor",
+            "Klaviatura",
+            "Siçan",
+            "Blok",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "label": "Model",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "slug": "saat-qadin",
+      "name": "Smart saat",
+      "parent_id": 3,
+      "parent_slug": "elektronika",
+      "fields": [
+        {
+          "name": "marka",
+          "type": "select",
+          "label": "Marka",
+          "options": [
+            "Apple",
+            "Samsung",
+            "Huawei",
+            "Xiaomi",
+            "Amazfit",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "label": "Model",
+          "options": [
+            "Apple Watch Ultra 2",
+            "Apple Watch Series 10",
+            "Apple Watch SE",
+            "Galaxy Watch 7",
+            "Galaxy Watch 6"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "slug": "mebel",
+      "name": "Mebel",
+      "parent_id": 4,
+      "parent_slug": "ev-və-bağ",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "select",
+          "label": "Növü",
+          "options": [
+            "Divan",
+            "Kreslo",
+            "Stol",
+            "Stul",
+            "Yataq",
+            "Dolab",
+            "Komed",
+            "Mətbəx mebeli",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "slug": "ev-esyalari",
+      "name": "Ev əşyaları",
+      "parent_id": 4,
+      "parent_slug": "ev-və-bağ",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Növü",
+          "options": [
+            "Lampa",
+            "Xalça",
+            "Qab-qacaq",
+            "Pərdə",
+            "Yorgan",
+            "Dekor",
+            "Kirpi",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "slug": "isliqlandirma",
+      "name": "İşıqlandırma",
+      "parent_id": 4,
+      "parent_slug": "ev-və-bağ",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "select",
+          "label": "Növü",
+          "options": [
+            "Lampa",
+            "Lüster",
+            "Bra",
+            "Masa lampası",
+            "LED lent",
+            "Prozektor"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "slug": "meishet-texnikasi",
+      "name": "Məişət texnikası",
+      "parent_id": 4,
+      "parent_slug": "ev-və-bağ",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "select",
+          "label": "Növü",
+          "options": [
+            "Paltaryuyan",
+            "Soyuducu",
+            "Qabyuyan",
+            "Mikrodalğa",
+            "Plitə",
+            "Tozsoran",
+            "Kondisioner",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "marka",
+          "type": "select",
+          "label": "Marka",
+          "options": [
+            "Samsung",
+            "LG",
+            "Bosch",
+            "Beko",
+            "Arçelik",
+            "Indesit",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "slug": "bag-inventar",
+      "name": "Bağ inventarı",
+      "parent_id": 4,
+      "parent_slug": "ev-və-bağ",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Növü",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "slug": "kişi-geyimi",
+      "name": "Kişi geyimi",
+      "parent_id": 5,
+      "parent_slug": "geyim",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "select",
+          "label": "Növü",
+          "options": [
+            "Kostyum",
+            "Köynək",
+            "Şalvar",
+            "Pencək",
+            "T-shirt",
+            "Jeans",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "olcu",
+          "type": "select",
+          "label": "Ölçü",
+          "options": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "XXXL"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "slug": "qadin-geyimi",
+      "name": "Qadın geyimi",
+      "parent_id": 5,
+      "parent_slug": "geyim",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "select",
+          "label": "Növü",
+          "options": [
+            "Don",
+            "Köynək",
+            "Şalvar",
+            "Ətək",
+            "Pencək",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "olcu",
+          "type": "select",
+          "label": "Ölçü",
+          "options": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "slug": "ayaqqabi",
+      "name": "Ayaqqabı",
+      "parent_id": 5,
+      "parent_slug": "geyim",
+      "fields": [
+        {
+          "name": "olcu",
+          "type": "select",
+          "label": "Ölçü",
+          "options": [
+            "35",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "marka",
+          "type": "text",
+          "label": "Marka",
+          "options": [
+            "Nike",
+            "Adidas",
+            "Puma",
+            "New Balance",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "slug": "aksesuar",
+      "name": "Aksesuar / Saat",
+      "parent_id": 5,
+      "parent_slug": "geyim",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Növü",
+          "options": [
+            "Saat",
+            "Sumka",
+            "Qolbaq",
+            "Zəncir",
+            "Sırğa",
+            "Kəmər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "slug": "it",
+      "name": "İt",
+      "parent_id": 7,
+      "parent_slug": "heyvanlar",
+      "fields": [
+        {
+          "name": "cins",
+          "type": "text",
+          "label": "Cinsi",
+          "options": [
+            "Haski",
+            "Alabaý",
+            "Qafqaz çoban iti",
+            "Nemec ovcarkası",
+            "Pitbul",
+            "Buldog",
+            "Korgi",
+            "Taksi"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "yas",
+          "type": "text",
+          "label": "Yaşı",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "slug": "pişik",
+      "name": "Pişik",
+      "parent_id": 7,
+      "parent_slug": "heyvanlar",
+      "fields": [
+        {
+          "name": "cins",
+          "type": "text",
+          "label": "Cinsi",
+          "options": [
+            "Şotland",
+            "Britan",
+            "Pers",
+            "Siyam",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "yas",
+          "type": "text",
+          "label": "Yaşı",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "slug": "qus",
+      "name": "Quş",
+      "parent_id": 7,
+      "parent_slug": "heyvanlar",
+      "fields": [
+        {
+          "name": "cins",
+          "type": "text",
+          "label": "Növü",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "slug": "baliq",
+      "name": "Balıq / Akvarium",
+      "parent_id": 7,
+      "parent_slug": "heyvanlar",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Növü",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "slug": "temir-xidmeti",
+      "name": "Təmir xidməti",
+      "parent_id": 8,
+      "parent_slug": "xidmətlər",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "İşin növü",
+          "options": [
+            "Məişət texnikası",
+            "Kompüter",
+            "Telefon",
+            "Avtomobil",
+            "Ev təmiri"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "tecrube",
+          "type": "text",
+          "label": "Təcrübə",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "slug": "tedris",
+      "name": "Tədris / Repepetitor",
+      "parent_id": 8,
+      "parent_slug": "xidmətlər",
+      "fields": [
+        {
+          "name": "fenn",
+          "type": "text",
+          "label": "Fənn",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "tecrube",
+          "type": "text",
+          "label": "Təcrübə",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "slug": "neqliyyat-xidmeti",
+      "name": "Nəqliyyat xidməti",
+      "parent_id": 8,
+      "parent_slug": "xidmətlər",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Növü",
+          "options": [
+            "Yük daşıma",
+            "Taksi",
+            "Transfer",
+            "Evakuator"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "slug": "it-xidmeti",
+      "name": "IT xidməti",
+      "parent_id": 8,
+      "parent_slug": "xidmətlər",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Növü",
+          "options": [
+            "Veb sayt",
+            "Mobil tətbiq",
+            "Dizayn",
+            "SMM",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "slug": "digər-xidmet",
+      "name": "Digər xidmət",
+      "parent_id": 8,
+      "parent_slug": "xidmətlər",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "İşin növü",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "slug": "vakansiya",
+      "name": "Vakansiya",
+      "parent_id": 9,
+      "parent_slug": "iş",
+      "fields": [
+        {
+          "name": "vezife",
+          "type": "text",
+          "label": "Vəzifə",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "qrafik",
+          "type": "select",
+          "label": "Qrafik",
+          "options": [
+            "Tam iş günü",
+            "Yarım günlük",
+            "Uzaqdan",
+            "Növbəli"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "maas",
+          "type": "number",
+          "label": "Maaş (AZN)",
+          "required": false,
+          "unit": "AZN"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "slug": "cv-rezume",
+      "name": "CV / Rezume",
+      "parent_id": 9,
+      "parent_slug": "iş",
+      "fields": [
+        {
+          "name": "sahe",
+          "type": "text",
+          "label": "Sahə",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "tecrube",
+          "type": "text",
+          "label": "Təcrübə",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "slug": "idman-inventari",
+      "name": "İdman inventarı",
+      "parent_id": 10,
+      "parent_slug": "hobbi",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Növü",
+          "options": [
+            "Velosiped",
+            "Trenajor",
+            "Futbol",
+            "İdman geyimi",
+            "Digər"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "slug": "musiqi-aletleri",
+      "name": "Musiqi alətləri",
+      "parent_id": 10,
+      "parent_slug": "hobbi",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Alət",
+          "options": [
+            "Gitara",
+            "Piano",
+            "Skripka",
+            "Zurna",
+            "Nağara",
+            "Sintezator"
+          ],
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "vəziyyə",
+          "type": "select",
+          "label": "Vəziyyəti",
+          "options": [
+            "Yeni",
+            "İşlənmiş",
+            "İdeal vəziyyətdə",
+            "Orta vəziyyətdə"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "slug": "kitab",
+      "name": "Kitab",
+      "parent_id": 10,
+      "parent_slug": "hobbi",
+      "fields": [
+        {
+          "name": "muellif",
+          "type": "text",
+          "label": "Müəllif",
+          "required": false,
+          "unit": null
+        },
+        {
+          "name": "dil",
+          "type": "select",
+          "label": "Dil",
+          "options": [
+            "Azərbaycan",
+            "Türk",
+            "Rus",
+            "İngilis"
+          ],
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "slug": "kolleksiya",
+      "name": "Kolleksiya",
+      "parent_id": 10,
+      "parent_slug": "hobbi",
+      "fields": [
+        {
+          "name": "tip",
+          "type": "text",
+          "label": "Növü",
+          "required": false,
+          "unit": null
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "slug": "digər-umumi",
+      "name": "Digər",
+      "parent_id": 11,
+      "parent_slug": "digər",
+      "fields": []
+    }
+  ]
+}

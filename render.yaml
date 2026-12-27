@@ -23,6 +23,10 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+      - key: SALEHUB_ENABLED
+        value: "false"
+      - key: SALEHUB_PAUSED
+        value: "true"
 databases:
   - name: elan-db
     plan: free

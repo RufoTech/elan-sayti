@@ -69,13 +69,13 @@ export default function ListingDetail() {
         <div>
           <div className="panel">
             <div className="price-big">{fmtPrice(l.price, l.currency)}</div>
-            {phone ? (
+            {l.has_phone !== false && (phone ? (
               <a className="btn btn-primary btn-block" href={`tel:${phone}`} style={{ marginBottom: 8 }}>📞 {phone}</a>
             ) : (
               <button className="btn btn-primary btn-block" style={{ marginBottom: 8 }} onClick={() => api.get(`/listings/${l.id}/phone`).then((r) => setPhone(r.data.phone))}>
                 Nömrəni göstər
               </button>
-            )}
+            ))}
             {!own && (
               <button className="btn btn-outline btn-block" onClick={toggleFav}>
                 {fav ? '❤️ Sevimlilərdən çıxar' : '🤍 Sevimlilərə əlavə et'}

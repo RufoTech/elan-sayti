@@ -1,3 +1,9 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/integrations/salehub/work",
+      "destination": "https://elan-api-6snj.onrender.com/integrations/salehub/work"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

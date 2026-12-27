@@ -1,0 +1,6 @@
+{
+  "A_UNSUPPORTED": { "message": "Protokol, konfiqurasiya, kateqoriya və ya sahələr uyğun deyil, yaxud ödəniş tələb olunur", "retry": false },
+  "A_KEY_CONFLICT": { "message": "Sorğu identifikatoru fərqli məzmunla təkrar edilib", "retry": false },
+  "A_MEDIA": { "message": "Şəkil qaydaları, format, ölçü və ya SHA-256 uyğun gəlmir", "retry": false },
+  "A104": { "message": "Hesab, sahiblik, reviziya və ya moderasiya şərti ödənməyib", "retry": false }
+}

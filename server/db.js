@@ -1,13 +1,32 @@
 import pg from 'pg';
 import { TAXONOMY } from './taxonomy.js';
+import { migrateSaleHub, transaction } from './src/salehub/repository.js';
 
+const connectionString = process.env.DATABASE_URL;
+const localDatabase = !connectionString || ['localhost','127.0.0.1','[::1]'].includes(new URL(connectionString).hostname);
 const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes('localhost') || process.env.DATABASE_URL.includes('127.0.0.1') ? false : { rejectUnauthorized: false },
+  connectionString,
+  ssl: localDatabase ? false : { rejectUnauthorized: false },
+  connectionTimeoutMillis: 1500,
+  keepAlive: true,
 });
+pool.on('error', () => console.error('PostgreSQL idle connection lost'));
 
 export async function migrate() {
-  await pool.query(`
+  const client = await pool.connect();
+  try {
+    await transaction(client, async db => {
+      await db.query("SELECT pg_advisory_xact_lock(hashtext('elan-schema'))");
+      await migrateBase(db);
+    });
+  } finally {
+    client.release();
+  }
+  await migrateSaleHub(pool);
+}
+
+async function migrateBase(db) {
+  await db.query(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
       email TEXT UNIQUE NOT NULL,
@@ -65,13 +84,13 @@ export async function migrate() {
     );
   `);
   // existing databases: add columns introduced after first deploy
-  await pool.query(`
+  await db.query(`
     ALTER TABLE categories ADD COLUMN IF NOT EXISTS parent_id INT REFERENCES categories(id);
     ALTER TABLE categories ADD COLUMN IF NOT EXISTS fields JSONB NOT NULL DEFAULT '[]';
     ALTER TABLE listings ADD COLUMN IF NOT EXISTS subcategory_id INT REFERENCES categories(id);
     ALTER TABLE listings ADD COLUMN IF NOT EXISTS attributes JSONB NOT NULL DEFAULT '{}';
   `);
-  const { rows } = await pool.query('SELECT COUNT(*)::int AS n FROM categories WHERE parent_id IS NULL');
+  const { rows } = await db.query('SELECT COUNT(*)::int AS n FROM categories WHERE parent_id IS NULL');
   if (rows[0].n === 0) {
     const cats = [
       ['daşınmaz-emlak', 'Daşınmaz əmlak', '🏠', 1],
@@ -87,17 +106,17 @@ export async function migrate() {
       ['digər', 'Digər', '📦', 99],
     ];
     for (const [slug, name, icon, sort] of cats) {
-      await pool.query('INSERT INTO categories (slug, name, icon, sort) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [slug, name, icon, sort]);
+      await db.query('INSERT INTO categories (slug, name, icon, sort) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [slug, name, icon, sort]);
     }
   }
   // subcategories: insert missing, refresh field definitions for existing ones
   for (const [parentSlug, subs] of Object.entries(TAXONOMY)) {
-    const parent = await pool.query('SELECT id FROM categories WHERE slug=$1', [parentSlug]);
+    const parent = await db.query('SELECT id FROM categories WHERE slug=$1', [parentSlug]);
     if (!parent.rows.length) continue;
     const pid = parent.rows[0].id;
     let sort = 1;
     for (const [slug, name, icon, fields] of subs) {
-      await pool.query(
+      await db.query(
         `INSERT INTO categories (slug, name, icon, sort, parent_id, fields) VALUES ($1,$2,$3,$4,$5,$6)
          ON CONFLICT (slug) DO UPDATE SET name=EXCLUDED.name, icon=EXCLUDED.icon, parent_id=EXCLUDED.parent_id, fields=EXCLUDED.fields`,
         [slug, name, icon, sort++, pid, JSON.stringify(fields)],

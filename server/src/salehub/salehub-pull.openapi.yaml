@@ -1,0 +1,1160 @@
+openapi: 3.1.1
+info:
+  title: ElanHub Partner Gateway API
+  version: 1.2.0
+  description: SaleHub Pull and work.available subset
+servers:
+- url: https://partner.example.test
+  description: Dedicated mTLS Partner Gateway host
+security:
+- partnerMtls: []
+  partnerOAuth: []
+paths:
+  /v1/requests/claim:
+    post:
+      operationId: claimPartnerRequests
+      summary: Claim leased pending requests for this partner
+      description: 'The partner is the one authenticated by the client certificate and its bound token; the
+        body never names a partner and any unknown field (for example partner_id) is a 400. A paused partner
+        gets 403 EH_PARTNER_PAUSED. Repeating the same claim_id (same client) within two minutes returns the
+        items of the earlier claim that still hold the same lease, rebuilt from the database; canceled, expired
+        or completed ones are omitted and no new job is ever leased for a repeated claim_id. A job pinned to
+        a protocol version that is not in accepted_versions is returned to the queue and not served. An empty
+        queue is a 200 with items [] and poll_after_seconds 5 or 300 (see that field). A client over its rate
+        budget gets 429 with Retry-After.
+
+        '
+      security:
+      - partnerMtls: []
+        partnerOAuth:
+        - claims.read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimRequest'
+            examples:
+              positive:
+                summary: Claim up to 10 requests, protocol version 1.0 accepted
+                value:
+                  claim_id: 00000000-0000-4000-8000-000000000101
+                  max_items: 10
+                  accepted_versions:
+                  - '1.0'
+              negative_partner_field:
+                summary: Rejected with 400, the partner is never taken from the body
+                value:
+                  claim_id: 00000000-0000-4000-8000-000000000101
+                  accepted_versions:
+                  - '1.0'
+                  partner_id: 00000000-0000-4000-8000-0000000000aa
+              negative_max_items:
+                summary: Rejected with 422, max_items is 1 to 10
+                value:
+                  claim_id: 00000000-0000-4000-8000-000000000101
+                  max_items: 11
+                  accepted_versions:
+                  - '1.0'
+      responses:
+        '200':
+          description: Claimed items with lease metadata (items is [] for an empty queue)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimResponse'
+              examples:
+                positive_listing_create:
+                  value:
+                    items:
+                    - request_id: 00000000-0000-4000-8000-000000000401
+                      idempotency_key: 00000000-0000-4000-8000-000000000402
+                      lease_id: 00000000-0000-4000-8000-000000000201
+                      lease_until: '2026-12-21T10:00:45Z'
+                      expires_at: '2026-12-21T10:00:45Z'
+                      type: listing.create
+                      protocol_version: '1.0'
+                      release_id: 00000000-0000-4000-8000-000000000501
+                      schema_version: 1.0.0
+                      revision: 1
+                      allow_charges: false
+                      payload:
+                        account_ref: acc-123
+                        operation: listing.create
+                        external_category: cars
+                        title: BMW 530i
+                        description: Clean car
+                        price_minor: 2250
+                        currency: AZN
+                        fields:
+                          make: bmw
+                        media:
+                        - ref: 00000000-0000-4000-8000-000000000601
+                          sha256: '1111111111111111111111111111111111111111111111111111111111111111'
+                          mime: image/jpeg
+                          width: 1200
+                          height: 800
+                          position: 0
+                        mapping:
+                          id: demo_a_cars
+                          version: '1'
+                    server_time: '2026-12-21T10:00:00Z'
+                    poll_after_seconds: 0
+                positive_empty_queue:
+                  value:
+                    items: []
+                    server_time: '2026-12-21T10:00:00Z'
+                    poll_after_seconds: 5
+                positive_empty_queue_webhook:
+                  summary: Empty queue of a partner whose workAvailable webhook works
+                  value:
+                    items: []
+                    server_time: '2026-12-21T10:00:00Z'
+                    poll_after_seconds: 300
+        '400':
+          $ref: '#/components/responses/ProblemError'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          description: Scope missing, or EH_PARTNER_PAUSED for a paused partner
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          description: Rate limit; wait Retry-After seconds
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Temporary problem (EH_UNAVAILABLE), for example when the identity provider's keys cannot
+            be fetched; repeat after Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/requests/{id}/result:
+    post:
+      operationId: submitRequestResult
+      summary: Submit the first result of a leased request
+      description: 'The path id is the request id; the body never repeats it (request_id in the body is a 400).
+        The result belongs to the lease it names. Sending the same event_id and the same content again returns
+        the earlier answer with duplicate true, also after the lease has ended. A result after the lease ended
+        is a 409 EH_LEASE_STALE: send it to /v1/events instead. Results of work that was already claimed are
+        accepted while the partner is paused. For account requests, partners with account_approval set to "auto"
+        answer CONNECTED with account_ref immediately; partners with "manual" answer VERIFICATION_REQUIRED
+        and report the moderator decision later through /v1/events (CONNECTED with account_ref, plus correlation_token
+        for account.link, or REJECTED with a catalog error_code). error_code is looked up in the error catalog
+        of the release the request is pinned to; a code that is not in it, or that is not a plain code, is
+        shown as EH_UNCLASSIFIED. The server never repeats any partner text in an answer. A fact that cannot
+        be applied automatically is recorded for an operator and answered with 202 and conflict true.
+
+        '
+      security:
+      - partnerMtls: []
+        partnerOAuth:
+        - results.write
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResultRequest'
+            examples:
+              positive_in_review:
+                summary: The listing was accepted for review
+                value:
+                  event_id: 00000000-0000-4000-8000-000000000301
+                  lease_id: 00000000-0000-4000-8000-000000000201
+                  type: IN_REVIEW
+                  sequence: 1
+                  occurred_at: '2026-01-15T10:00:00Z'
+                  revision: 3
+                  external_listing_id: ext-12345
+              positive_rejected_code:
+                summary: A rejection carries a catalog code only
+                value:
+                  event_id: 00000000-0000-4000-8000-000000000302
+                  lease_id: 00000000-0000-4000-8000-000000000201
+                  type: REJECTED
+                  sequence: 1
+                  occurred_at: '2026-01-15T10:00:00Z'
+                  revision: 3
+                  error_code: A104
+              positive_verification_required:
+                summary: Manual account approval puts the request in pending verification (up to 72 hours)
+                value:
+                  event_id: 00000000-0000-4000-8000-000000000304
+                  lease_id: 00000000-0000-4000-8000-000000000201
+                  type: VERIFICATION_REQUIRED
+                  sequence: 1
+                  occurred_at: '2026-01-15T10:00:00Z'
+              negative_free_text:
+                summary: Rejected with 400, there is no field for text, links or instructions
+                value:
+                  event_id: 00000000-0000-4000-8000-000000000303
+                  lease_id: 00000000-0000-4000-8000-000000000201
+                  type: REJECTED
+                  sequence: 1
+                  occurred_at: '2026-01-15T10:00:00Z'
+                  message: free text
+      responses:
+        '200':
+          description: Accepted, or the earlier answer again (duplicate true)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutcomeAck'
+              examples:
+                positive:
+                  value:
+                    accepted: true
+                    duplicate: false
+                    operation_state: in_review
+        '202':
+          description: Recorded for an operator, not applied (duplicate true when replayed)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutcomeConflictAck'
+        '400':
+          $ref: '#/components/responses/ProblemError'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '404':
+          $ref: '#/components/responses/ProblemError'
+        '409':
+          description: EH_EVENT_CONFLICT (event id reused with other content), EH_LEASE_STALE or EH_REVISION_MISMATCH
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          $ref: '#/components/responses/ProblemError'
+        '415':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/ProblemError'
+        '503':
+          description: Temporary problem; repeat the same event_id after Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/events:
+    post:
+      operationId: ingestPartnerEvent
+      summary: Deliver a later fact about a request (moderation, account confirmation, a late result)
+      description: 'Needs no lease and never reopens one. The fact is checked against the request''s current
+        state and the listing''s last sequence, so an old or out-of-order fact is recorded and never moves
+        a listing backwards. Same event_id and same content again returns the earlier answer with duplicate
+        true. Accepted while the partner is paused. For manual account approval, send CONNECTED with account_ref
+        (and the original correlation_token for account.link requests) once a moderator approves the request,
+        or REJECTED with a catalog error_code when the moderator rejects it. The same code rule as for results
+        applies to error_code.
+
+        '
+      security:
+      - partnerMtls: []
+        partnerOAuth:
+        - events.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerEventRequest'
+            examples:
+              positive_published:
+                value:
+                  event_id: 00000000-0000-4000-8000-000000000311
+                  request_id: 00000000-0000-4000-8000-000000000101
+                  type: PUBLISHED
+                  sequence: 2
+                  occurred_at: '2026-01-15T10:05:00Z'
+                  revision: 3
+                  external_listing_id: ext-12345
+              positive_account_approved:
+                summary: Moderator approved a manual account request (include correlation_token for account.link)
+                value:
+                  event_id: 00000000-0000-4000-8000-000000000313
+                  request_id: 00000000-0000-4000-8000-000000000102
+                  type: CONNECTED
+                  sequence: 2
+                  occurred_at: '2026-01-15T10:10:00Z'
+                  account_ref: ext-acc-1001
+                  correlation_token: link-token-from-claim
+              positive_account_rejected:
+                summary: Moderator rejected a manual account request with a catalog code
+                value:
+                  event_id: 00000000-0000-4000-8000-000000000314
+                  request_id: 00000000-0000-4000-8000-000000000102
+                  type: REJECTED
+                  sequence: 2
+                  occurred_at: '2026-01-15T10:10:00Z'
+                  error_code: A104
+              negative_lease_field:
+                summary: Rejected with 400, an event has no lease
+                value:
+                  event_id: 00000000-0000-4000-8000-000000000312
+                  request_id: 00000000-0000-4000-8000-000000000101
+                  lease_id: 00000000-0000-4000-8000-000000000201
+                  type: PUBLISHED
+                  sequence: 2
+                  occurred_at: '2026-01-15T10:05:00Z'
+                  revision: 3
+      responses:
+        '200':
+          description: Accepted, or the earlier answer again (duplicate true)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutcomeAck'
+              examples:
+                positive:
+                  value:
+                    accepted: true
+                    duplicate: false
+                    operation_state: published
+        '202':
+          description: Recorded for an operator, not applied (duplicate true when replayed)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutcomeConflictAck'
+        '400':
+          $ref: '#/components/responses/ProblemError'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '404':
+          $ref: '#/components/responses/ProblemError'
+        '409':
+          description: EH_EVENT_CONFLICT (event id reused with other content) or EH_REVISION_MISMATCH
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          $ref: '#/components/responses/ProblemError'
+        '415':
+          $ref: '#/components/responses/ProblemError'
+        '422':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/ProblemError'
+        '503':
+          description: Temporary problem; repeat the same event_id after Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/requests/{id}/media/{ref}:
+    get:
+      operationId: fetchRequestMedia
+      summary: Fetch approved media attached to a request
+      description: 'Streams the clean, re-encoded copy of one media file named in the payload of a request
+        this partner currently holds under an active lease. The request, the partner, the lease and the ref
+        are checked on every call. Another partner''s request id and an unknown one are both 404. A request
+        whose lease has ended is 410 EH_LEASE_EXPIRED. A ref that is not a media ref of the request payload,
+        or a media that is not ready with the checksum approved in the payload, is 404. The storage location
+        is never exposed. For account.create and account.link the only ref is payload.profile_photo.ref: it
+        is served while the account consent covers the field "profile_photo", the person who asked for the
+        account is still an owner of the organization and has not removed or replaced the photo; otherwise
+        it is 404. A partner may have at most 8 of these downloads in progress; one more gets 429 with Retry-After.
+
+        '
+      security:
+      - partnerMtls: []
+        partnerOAuth:
+        - media.read
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: ref
+        in: path
+        required: true
+        description: A payload.media[].ref or payload.profile_photo.ref of the request (an opaque id)
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Media binary content (the approved clean copy)
+          headers:
+            Content-Type:
+              description: The clean mime type of the file
+              schema:
+                type: string
+                examples:
+                - image/jpeg
+            Content-Length:
+              schema:
+                type: integer
+                minimum: 1
+            X-Content-SHA256:
+              description: Lowercase hex sha256 of the body; equals the sha256 the payload gives for the ref
+              schema:
+                type: string
+                pattern: ^[0-9a-f]{64}$
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+            X-Content-Type-Options:
+              schema:
+                type: string
+                const: nosniff
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+        '404':
+          $ref: '#/components/responses/ProblemError'
+        '410':
+          $ref: '#/components/responses/ProblemError'
+        '429':
+          $ref: '#/components/responses/ProblemError'
+        '503':
+          description: Temporary problem (EH_UNAVAILABLE), for example when the identity provider's keys cannot
+            be fetched; repeat after Retry-After
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+webhooks:
+  workAvailable:
+    post:
+      operationId: receiveWorkAvailable
+      summary: Optional signal from ElanHub to the partner that Pull work waits
+      description: 'Sent only to a partner whose webhook URL ElanHub operators registered and approved. It
+        means "call claim": it carries no request data and replaces neither claim, the lease nor the result.
+        The URL is https; the signing secret is handed over outside this API. Answer with a 2xx within 5 seconds
+        and claim afterwards, not inside this request. Redirects are not followed. Claim until items is empty:
+        only an empty claim re-arms the immediate signal. While work still waits the signal is retried (after
+        about 30 seconds, 2 minutes, then every 5 minutes), so duplicates are possible and must be harmless.
+        Delivery is not guaranteed: keep polling claim after poll_after_seconds. A test signal looks the same.
+
+        '
+      security: []
+      parameters:
+      - name: EH-Signature
+        in: header
+        required: true
+        description: 't=<unix seconds>,v1=<hex>. Each v1 is the lower-case hex HMAC-SHA256 of "<t>." followed
+          by the raw body bytes, keyed with the shared secret (at least 32 bytes, surrounding whitespace not
+          included). During a secret rotation a second v1 made with the previous secret follows; accept the
+          signal when any v1 matches. Verify before parsing, compare in constant time and reject a t more than
+          5 minutes away from your clock.
+
+          '
+        schema:
+          type: string
+          pattern: ^t=[0-9]+(,v1=[0-9a-f]{64}){1,2}$
+        example: t=1798718400,v1=0000000000000000000000000000000000000000000000000000000000000000
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkAvailableEvent'
+            example:
+              event_id: 00000000-0000-4000-8000-000000000701
+              type: work.available
+              sent_at: '2026-12-21T10:00:00Z'
+      responses:
+        2XX:
+          description: Signal received. Every other status, a redirect or no answer within 5 seconds is a failed
+            send.
+components:
+  securitySchemes:
+    partnerMtls:
+      type: mutualTLS
+    partnerOAuth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://partner-id.example.test/oauth/token
+          scopes:
+            claims.read: Read and claim pending requests
+            results.write: Submit request results
+            events.write: Submit asynchronous events
+            media.read: Read media bound to requests
+  responses:
+    ProblemError:
+      description: RFC 9457 error response
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - title
+      - status
+      - code
+      - request_id
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        request_id:
+          type: string
+        detail:
+          type: string
+          description: A fixed sentence chosen by ElanHub; never partner text
+        fields:
+          type: array
+          description: Field paths and codes of a 422, never values
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - field_id
+            - code
+            properties:
+              field_id:
+                type: string
+              code:
+                type: string
+    ClaimRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - claim_id
+      - accepted_versions
+      properties:
+        claim_id:
+          type: string
+          format: uuid
+          description: The adapter's id of this claim; the same id repeated within two minutes is a replay
+        max_items:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 10
+        accepted_versions:
+          type: array
+          minItems: 1
+          maxItems: 10
+          description: Protocol versions the adapter understands; a job pinned to another version is not served
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
+    MediaRef:
+      type: object
+      additionalProperties: false
+      required:
+      - ref
+      - sha256
+      - mime
+      - width
+      - height
+      - position
+      properties:
+        ref:
+          type: string
+          format: uuid
+          description: Opaque media id; fetch it with GET /v1/requests/{id}/media/{ref}
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        mime:
+          type: string
+        width:
+          type:
+          - integer
+          - 'null'
+        height:
+          type:
+          - integer
+          - 'null'
+        position:
+          type: integer
+          minimum: 0
+    MappingRef:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - version
+      properties:
+        id:
+          type: string
+        version:
+          type: string
+    ListingPayload:
+      type: object
+      description: Payload of listing.create and listing.update; external_listing_id and expected_revision
+        only on update
+      additionalProperties: false
+      required:
+      - account_ref
+      - operation
+      - external_category
+      - title
+      - description
+      - price_minor
+      - currency
+      - fields
+      - media
+      - mapping
+      properties:
+        account_ref:
+          type: string
+        operation:
+          type: string
+          enum:
+          - listing.create
+          - listing.update
+        external_category:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        price_minor:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        fields:
+          type: object
+          description: Approved mapped partner fields; the keys come from the partner's own mapping
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaRef'
+        mapping:
+          $ref: '#/components/schemas/MappingRef'
+        external_listing_id:
+          type: string
+        expected_revision:
+          type: integer
+          minimum: 1
+        contact_phone:
+          type: string
+          pattern: ^\+[1-9][0-9]{7,14}$
+          description: 'The number buyers call for this listing (E.164). Present only when the publishing consent
+            covers the field "phone". It is fixed when the listing is created: every update carries the same
+            number, and a listing created before numbers were stored carries none.'
+    ListingRemovePayload:
+      type: object
+      additionalProperties: false
+      required:
+      - account_ref
+      - external_listing_id
+      - revision
+      properties:
+        account_ref:
+          type: string
+        external_listing_id:
+          type: string
+        revision:
+          type: integer
+          minimum: 1
+    ListingStatusPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - account_ref
+      - original_request_id
+      properties:
+        account_ref:
+          type: string
+        original_request_id:
+          type: string
+          format: uuid
+        external_listing_id:
+          type: string
+    AccountCreatePayload:
+      type: object
+      additionalProperties: false
+      required:
+      - subject_ref
+      - consent_ref
+      properties:
+        subject_ref:
+          type: string
+        consent_ref:
+          type: string
+          format: uuid
+        phone:
+          type: string
+          pattern: ^\+[1-9][0-9]{7,14}$
+          description: The seller's verified contact phone (E.164), shown to buyers. Present only when the
+            account consent covers the field "phone". It can differ between redeliveries of one request when
+            the seller changes the number, so leave it out of the duplicate-detection digest.
+        name:
+          $ref: '#/components/schemas/AccountName'
+        email:
+          $ref: '#/components/schemas/AccountEmail'
+        profile_photo:
+          $ref: '#/components/schemas/ProfilePhoto'
+    AccountLinkPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - subject_ref
+      - consent_ref
+      - correlation_token
+      properties:
+        subject_ref:
+          type: string
+        consent_ref:
+          type: string
+          format: uuid
+        correlation_token:
+          type: string
+          description: One-time link reference the partner shows or verifies; never stored by ElanHub
+        phone:
+          type: string
+          pattern: ^\+[1-9][0-9]{7,14}$
+          description: The seller's verified contact phone (E.164), shown to buyers. Present only when the
+            account consent covers the field "phone". It can differ between redeliveries of one request when
+            the seller changes the number, so leave it out of the duplicate-detection digest.
+        name:
+          $ref: '#/components/schemas/AccountName'
+        email:
+          $ref: '#/components/schemas/AccountEmail'
+        profile_photo:
+          $ref: '#/components/schemas/ProfilePhoto'
+    AccountName:
+      type: string
+      minLength: 2
+      maxLength: 120
+      description: The name of the person who asked for the account, never the organization's name. Present
+        only when the account consent covers the field "name". It can differ between redeliveries of one request,
+        so leave it out of the duplicate-detection digest.
+    AccountEmail:
+      type: string
+      format: email
+      maxLength: 320
+      description: The verified login e-mail of the person who asked for the account. Present only when the
+        account consent covers the field "email". It can differ between redeliveries of one request, so leave
+        it out of the duplicate-detection digest.
+    ProfilePhoto:
+      type: object
+      additionalProperties: false
+      required:
+      - ref
+      - sha256
+      - mime
+      description: 'The photo of the person who asked for the account. Optional: present only when the account
+        consent covers the field "profile_photo" and the person uploaded one. Download it with GET /v1/requests/{id}/media/{ref}
+        while the lease is live. It can differ between redeliveries of one request, so leave it out of the
+        duplicate-detection digest.'
+      properties:
+        ref:
+          type: string
+          format: uuid
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        mime:
+          type: string
+          enum:
+          - image/jpeg
+          - image/png
+    AccountUnlinkPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - account_ref
+      properties:
+        account_ref:
+          type: string
+    AccountRecheckPayload:
+      type: object
+      description: account_ref, or subject_ref while the account has no reference yet; never both
+      additionalProperties: false
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        account_ref:
+          type: string
+        subject_ref:
+          type: string
+    ClaimItem:
+      type: object
+      additionalProperties: false
+      description: 'One leased request. payload is a closed object chosen by type: account.create AccountCreatePayload,
+        account.link AccountLinkPayload, account.unlink AccountUnlinkPayload, account.recheck AccountRecheckPayload,
+        listing.create and listing.update ListingPayload, listing.remove ListingRemovePayload, listing.status
+        ListingStatusPayload. revision is present for listing requests.
+
+        '
+      required:
+      - request_id
+      - idempotency_key
+      - lease_id
+      - lease_until
+      - expires_at
+      - type
+      - protocol_version
+      - release_id
+      - schema_version
+      - allow_charges
+      - payload
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        idempotency_key:
+          type: string
+          format: uuid
+        lease_id:
+          type: string
+          format: uuid
+        lease_until:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        type:
+          type: string
+          enum:
+          - account.create
+          - account.link
+          - account.unlink
+          - account.recheck
+          - listing.create
+          - listing.update
+          - listing.remove
+          - listing.status
+        protocol_version:
+          type: string
+        release_id:
+          type: string
+          format: uuid
+        schema_version:
+          type: string
+        revision:
+          type: integer
+          minimum: 1
+          description: Emitted when the operation has a listing revision (listing.create, listing.update, listing.remove
+            and listing.status); omitted for account operations.
+        allow_charges:
+          type: boolean
+          const: false
+        payload:
+          type: object
+          description: Closed payload selected by type through the allOf if/then rules below; no other fields
+            are accepted. listing.create/update require payload.operation to match type.
+      allOf:
+      - if:
+          properties:
+            type:
+              const: account.create
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/AccountCreatePayload'
+      - if:
+          properties:
+            type:
+              const: account.link
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/AccountLinkPayload'
+      - if:
+          properties:
+            type:
+              const: account.unlink
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/AccountUnlinkPayload'
+      - if:
+          properties:
+            type:
+              const: account.recheck
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/AccountRecheckPayload'
+      - if:
+          properties:
+            type:
+              const: listing.create
+        then:
+          properties:
+            payload:
+              allOf:
+              - $ref: '#/components/schemas/ListingPayload'
+              - properties:
+                  operation:
+                    const: listing.create
+      - if:
+          properties:
+            type:
+              const: listing.update
+        then:
+          properties:
+            payload:
+              allOf:
+              - $ref: '#/components/schemas/ListingPayload'
+              - properties:
+                  operation:
+                    const: listing.update
+      - if:
+          properties:
+            type:
+              const: listing.remove
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/ListingRemovePayload'
+      - if:
+          properties:
+            type:
+              const: listing.status
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/ListingStatusPayload'
+    ClaimResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - server_time
+      - poll_after_seconds
+      properties:
+        items:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/ClaimItem'
+        server_time:
+          type: string
+          format: date-time
+        poll_after_seconds:
+          type: integer
+          minimum: 0
+          description: '0 when items is not empty. When items is empty it is 5 or 300 and the client follows
+            the value: 5 is the ordinary delay (the adapter may back off from there up to 60), 300 is announced
+            only while the partner''s workAvailable webhook works. The fallback poll must continue in both
+            cases, because a signal can be lost.
+
+            '
+    WorkAvailableEvent:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - type
+      - sent_at
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          const: work.available
+        sent_at:
+          type: string
+          format: date-time
+    OutcomeType:
+      type: string
+      enum:
+      - CONNECTED
+      - VERIFICATION_REQUIRED
+      - DISCONNECTED
+      - IN_REVIEW
+      - PUBLISHED
+      - REMOVED
+      - EXPIRED
+      - REJECTED
+      - UNKNOWN
+    ResultRequest:
+      type: object
+      additionalProperties: false
+      description: 'The first result of a leased request. The request id is the path id. There is no field
+        for a URL, a message, markup, instructions, purchase data or a stack trace: any other field is a 400.
+
+        '
+      required:
+      - event_id
+      - lease_id
+      - type
+      - sequence
+      - occurred_at
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        lease_id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/OutcomeType'
+        sequence:
+          type: integer
+          minimum: 1
+          description: Order of the facts about one request; a fact that is not newer than the last one is
+            recorded, not applied
+        occurred_at:
+          type: string
+          format: date-time
+          description: Not more than five minutes in the future
+        revision:
+          type: integer
+          minimum: 1
+          description: Required for IN_REVIEW and PUBLISHED; must be the revision of the request
+        external_listing_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]{1,128}$
+          description: The values "." and ".." are refused.
+        account_ref:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]{1,128}$
+          description: The values "." and ".." are refused.
+        error_code:
+          type: string
+          description: A code of the release's error catalog; anything else, including text of any length,
+            is shown as EH_UNCLASSIFIED and never stored
+        correlation_token:
+          type: string
+          maxLength: 256
+          description: Account link confirmation only; never stored
+    PartnerEventRequest:
+      type: object
+      additionalProperties: false
+      description: 'A later fact about a request. Like ResultRequest, but the request id is in the body and
+        there is no lease.
+
+        '
+      required:
+      - event_id
+      - request_id
+      - type
+      - sequence
+      - occurred_at
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        request_id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/OutcomeType'
+        sequence:
+          type: integer
+          minimum: 1
+        occurred_at:
+          type: string
+          format: date-time
+        revision:
+          type: integer
+          minimum: 1
+        external_listing_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]{1,128}$
+          description: The values "." and ".." are refused.
+        account_ref:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]{1,128}$
+          description: The values "." and ".." are refused.
+        error_code:
+          type: string
+        correlation_token:
+          type: string
+          maxLength: 256
+    OutcomeAck:
+      type: object
+      additionalProperties: false
+      required:
+      - accepted
+      - duplicate
+      - operation_state
+      properties:
+        accepted:
+          type: boolean
+          const: true
+        duplicate:
+          type: boolean
+          description: True when this is the earlier answer to the same event_id
+        operation_state:
+          type: string
+          description: Public state of the request after the fact
+    OutcomeConflictAck:
+      type: object
+      additionalProperties: false
+      required:
+      - accepted
+      - conflict
+      properties:
+        accepted:
+          type: boolean
+          const: true
+        conflict:
+          type: boolean
+          const: true
+        duplicate:
+          type: boolean
+          description: True when this is the earlier conflict answer to the same event_id

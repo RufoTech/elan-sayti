@@ -1,0 +1,15 @@
+{
+  "release_id": "SONRA_VERƏCƏYİK",
+  "categories": {
+    "diger-umumi": {
+      "id": "elan-diger-umumi",
+      "version": "1",
+      "category": "digər",
+      "subcategory": "digər-umumi",
+      "currency": "AZN",
+      "minPhotos": 1,
+      "maxPhotos": 10,
+      "fields": {}
+    }
+  }
+}
